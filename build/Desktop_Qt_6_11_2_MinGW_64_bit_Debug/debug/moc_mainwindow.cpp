@@ -42,26 +42,47 @@ template <> constexpr inline auto MainWindow::qt_create_metaobjectdata<qt_meta_t
         "openImage",
         "",
         "saveImage",
+        "saveAsImage",
         "onToolSelected",
         "QAction*",
         "action",
         "onFlipHorizontal",
-        "onFlipVertical"
+        "onFlipVertical",
+        "onChooseBrushColor",
+        "onBrushWidthChanged",
+        "width",
+        "onApplyCrop",
+        "onCancelCrop",
+        "onImageModified"
     };
 
     QtMocHelpers::UintData qt_methods {
         // Slot 'openImage'
         QtMocHelpers::SlotData<void()>(1, 2, QMC::AccessPrivate, QMetaType::Void),
         // Slot 'saveImage'
-        QtMocHelpers::SlotData<void()>(3, 2, QMC::AccessPrivate, QMetaType::Void),
+        QtMocHelpers::SlotData<bool()>(3, 2, QMC::AccessPrivate, QMetaType::Bool),
+        // Slot 'saveAsImage'
+        QtMocHelpers::SlotData<bool()>(4, 2, QMC::AccessPrivate, QMetaType::Bool),
         // Slot 'onToolSelected'
-        QtMocHelpers::SlotData<void(QAction *)>(4, 2, QMC::AccessPrivate, QMetaType::Void, {{
-            { 0x80000000 | 5, 6 },
+        QtMocHelpers::SlotData<void(QAction *)>(5, 2, QMC::AccessPrivate, QMetaType::Void, {{
+            { 0x80000000 | 6, 7 },
         }}),
         // Slot 'onFlipHorizontal'
-        QtMocHelpers::SlotData<void()>(7, 2, QMC::AccessPrivate, QMetaType::Void),
-        // Slot 'onFlipVertical'
         QtMocHelpers::SlotData<void()>(8, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onFlipVertical'
+        QtMocHelpers::SlotData<void()>(9, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onChooseBrushColor'
+        QtMocHelpers::SlotData<void()>(10, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onBrushWidthChanged'
+        QtMocHelpers::SlotData<void(int)>(11, 2, QMC::AccessPrivate, QMetaType::Void, {{
+            { QMetaType::Int, 12 },
+        }}),
+        // Slot 'onApplyCrop'
+        QtMocHelpers::SlotData<void()>(13, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onCancelCrop'
+        QtMocHelpers::SlotData<void()>(14, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onImageModified'
+        QtMocHelpers::SlotData<void()>(15, 2, QMC::AccessPrivate, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -86,17 +107,25 @@ void MainWindow::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     if (_c == QMetaObject::InvokeMetaMethod) {
         switch (_id) {
         case 0: _t->openImage(); break;
-        case 1: _t->saveImage(); break;
-        case 2: _t->onToolSelected((*reinterpret_cast<std::add_pointer_t<QAction*>>(_a[1]))); break;
-        case 3: _t->onFlipHorizontal(); break;
-        case 4: _t->onFlipVertical(); break;
+        case 1: { bool _r = _t->saveImage();
+            if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
+        case 2: { bool _r = _t->saveAsImage();
+            if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
+        case 3: _t->onToolSelected((*reinterpret_cast<std::add_pointer_t<QAction*>>(_a[1]))); break;
+        case 4: _t->onFlipHorizontal(); break;
+        case 5: _t->onFlipVertical(); break;
+        case 6: _t->onChooseBrushColor(); break;
+        case 7: _t->onBrushWidthChanged((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 8: _t->onApplyCrop(); break;
+        case 9: _t->onCancelCrop(); break;
+        case 10: _t->onImageModified(); break;
         default: ;
         }
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
         switch (_id) {
         default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
-        case 2:
+        case 3:
             switch (*reinterpret_cast<int*>(_a[1])) {
             default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
             case 0:
@@ -126,14 +155,14 @@ int MainWindow::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 5)
+        if (_id < 11)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 5;
+        _id -= 11;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 5)
+        if (_id < 11)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 5;
+        _id -= 11;
     }
     return _id;
 }

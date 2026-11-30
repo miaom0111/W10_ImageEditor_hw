@@ -2,48 +2,69 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QPixmap>
+#include <QString>
 
 class QAction;
 class QActionGroup;
-class QGraphicsScene;
-class QGraphicsView;
-class QGraphicsPixmapItem;
+class QCloseEvent;
+class QLabel;
+class QPushButton;
+class QSlider;
+class QToolBar;
+class ImageCanvas;
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
+    enum class SaveState {
+        NoImage,
+        Saved,
+        Unsaved
+    };
+
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override = default;
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private slots:
     void openImage();
-    void saveImage();
+    bool saveImage();
+    bool saveAsImage();
     void onToolSelected(QAction *action);
     void onFlipHorizontal();
     void onFlipVertical();
+    void onChooseBrushColor();
+    void onBrushWidthChanged(int width);
+    void onApplyCrop();
+    void onCancelCrop();
+    void onImageModified();
 
 private:
     void setupCentralWorkspace();
     void createActions();
     void createMenus();
     void createToolBars();
+    void createStatusBarWidgets();
     void updateActionStates();
+    void setSaveState(SaveState state);
+    void updateBrushColorButton();
+    bool confirmDiscardUnsaved();
 
-    // 中央影像工作區
-    QGraphicsView *graphicsView = nullptr;
-    QGraphicsScene *graphicsScene = nullptr;
-    QGraphicsPixmapItem *pixmapItem = nullptr;
-    QPixmap currentPixmap;
+    ImageCanvas *canvas = nullptr;
+    QString currentFilePath;
+    SaveState saveState = SaveState::NoImage;
 
     // File Actions
     QAction *openAct = nullptr;
     QAction *saveAct = nullptr;
+    QAction *saveAsAct = nullptr;
     QAction *exitAct = nullptr;
 
-    // Edit / Tool Actions (互斥模式：檢視 / 畫筆 / 裁切)
+    // Tool Actions (互斥模式)
     QActionGroup *toolGroup = nullptr;
     QAction *panToolAct = nullptr;
     QAction *brushToolAct = nullptr;
@@ -52,6 +73,19 @@ private:
     // Image Actions
     QAction *flipHAct = nullptr;
     QAction *flipVAct = nullptr;
+
+    // 動態選項工具列（依畫筆／裁切切換顯示）
+    QToolBar *brushOptionsBar = nullptr;
+    QPushButton *colorBtn = nullptr;
+    QSlider *widthSlider = nullptr;
+    QLabel *widthValueLabel = nullptr;
+
+    QToolBar *cropOptionsBar = nullptr;
+    QPushButton *applyCropBtn = nullptr;
+    QPushButton *cancelCropBtn = nullptr;
+
+    // 右下角常駐「已儲存 / 未儲存」狀態標籤
+    QLabel *saveStatusLabel = nullptr;
 };
 
 #endif // MAINWINDOW_H

@@ -42,6 +42,7 @@ private slots:
     void onApplyCrop();
     void onCancelCrop();
     void onImageModified();
+    void onOpenGeometryDialog();
 
 private:
     void setupCentralWorkspace();
@@ -73,6 +74,7 @@ private:
     // Image Actions
     QAction *flipHAct = nullptr;
     QAction *flipVAct = nullptr;
+    QAction *geometryAct = nullptr;
 
     // 動態選項工具列（依畫筆／裁切切換顯示）
     QToolBar *brushOptionsBar = nullptr;

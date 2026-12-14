@@ -17,6 +17,7 @@
 #include <QStatusBar>
 #include <QStyle>
 #include <QToolBar>
+#include "geometrydialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -105,6 +106,11 @@ void MainWindow::createActions()
     flipVAct->setShortcut(QKeySequence("Ctrl+Shift+V"));
     flipVAct->setStatusTip("上下鏡像翻轉影像");
     connect(flipVAct, &QAction::triggered, this, &MainWindow::onFlipVertical);
+
+    geometryAct = new QAction(style()->standardIcon(QStyle::SP_BrowserReload), "幾何轉換(&G)...", this);
+    geometryAct->setShortcut(QKeySequence("Ctrl+G"));
+    geometryAct->setStatusTip("開啟獨立幾何轉換視窗（鏡射與任意角度旋轉）");
+    connect(geometryAct, &QAction::triggered, this, &MainWindow::onOpenGeometryDialog);
 }
 
 void MainWindow::createMenus()
@@ -125,6 +131,10 @@ void MainWindow::createMenus()
     imageMenu->addSeparator();
     imageMenu->addAction(flipHAct);
     imageMenu->addAction(flipVAct);
+    geometryAct = new QAction(style()->standardIcon(QStyle::SP_BrowserReload), "幾何轉換(&G)...", this);
+    geometryAct->setShortcut(QKeySequence("Ctrl+G"));
+    geometryAct->setStatusTip("開啟獨立幾何轉換視窗（鏡射與任意角度旋轉）");
+    connect(geometryAct, &QAction::triggered, this, &MainWindow::onOpenGeometryDialog);
 }
 
 void MainWindow::createToolBars()
@@ -143,6 +153,7 @@ void MainWindow::createToolBars()
     mainToolBar->addSeparator();
     mainToolBar->addAction(flipHAct);
     mainToolBar->addAction(flipVAct);
+    mainToolBar->addAction(geometryAct);
 
     addToolBarBreak();
 
@@ -204,6 +215,7 @@ void MainWindow::updateActionStates()
     cropToolAct->setEnabled(hasImg);
     flipHAct->setEnabled(hasImg);
     flipVAct->setEnabled(hasImg);
+    geometryAct->setEnabled(hasImg);
 }
 
 void MainWindow::setSaveState(SaveState state)
@@ -435,5 +447,17 @@ void MainWindow::onImageModified()
 {
     if (saveState != SaveState::Unsaved) {
         setSaveState(SaveState::Unsaved);
+    }
+}
+void MainWindow::onOpenGeometryDialog()
+{
+    if (!canvas->hasImage())
+        return;
+
+    GeometryDialog dialog(canvas->image(), currentFilePath, this);
+    if (dialog.exec() == QDialog::Accepted) {
+        canvas->setImage(dialog.resultImage(), true);
+        setSaveState(SaveState::Unsaved);
+        statusBar()->showMessage("已將幾何轉換結果套用至主視窗", 4000);
     }
 }

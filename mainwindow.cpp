@@ -131,10 +131,7 @@ void MainWindow::createMenus()
     imageMenu->addSeparator();
     imageMenu->addAction(flipHAct);
     imageMenu->addAction(flipVAct);
-    geometryAct = new QAction(style()->standardIcon(QStyle::SP_BrowserReload), "幾何轉換(&G)...", this);
-    geometryAct->setShortcut(QKeySequence("Ctrl+G"));
-    geometryAct->setStatusTip("開啟獨立幾何轉換視窗（鏡射與任意角度旋轉）");
-    connect(geometryAct, &QAction::triggered, this, &MainWindow::onOpenGeometryDialog);
+    imageMenu->addAction(geometryAct);
 }
 
 void MainWindow::createToolBars()

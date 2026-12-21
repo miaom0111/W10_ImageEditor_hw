@@ -1,0 +1,10 @@
+debug/geometrydialog.o
+debug/histogramdialog.o
+debug/main.o
+debug/mainwindow.o
+debug/imageprocessor.o
+debug/imagecanvas.o
+debug/moc_geometrydialog.o
+debug/moc_histogramdialog.o
+debug/moc_mainwindow.o
+debug/moc_imagecanvas.o

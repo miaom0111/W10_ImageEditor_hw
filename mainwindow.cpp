@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QLabel>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
@@ -17,7 +18,9 @@
 #include <QStatusBar>
 #include <QStyle>
 #include <QToolBar>
+#include <QToolButton>
 #include "geometrydialog.h"
+#include "histogramdialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -111,6 +114,11 @@ void MainWindow::createActions()
     geometryAct->setShortcut(QKeySequence("Ctrl+G"));
     geometryAct->setStatusTip("開啟獨立幾何轉換視窗（鏡射與任意角度旋轉）");
     connect(geometryAct, &QAction::triggered, this, &MainWindow::onOpenGeometryDialog);
+
+    histogramAct = new QAction(style()->standardIcon(QStyle::SP_FileDialogInfoView), "灰階直方圖(&T)...", this);
+    histogramAct->setShortcut(QKeySequence("Ctrl+H"));
+    histogramAct->setStatusTip("檢視目前影像的灰階直方圖分布");
+    connect(histogramAct, &QAction::triggered, this, &MainWindow::onOpenHistogramDialog);
 }
 
 void MainWindow::createMenus()
@@ -132,6 +140,8 @@ void MainWindow::createMenus()
     imageMenu->addAction(flipHAct);
     imageMenu->addAction(flipVAct);
     imageMenu->addAction(geometryAct);
+    imageMenu->addSeparator();
+    imageMenu->addAction(histogramAct);
 }
 
 void MainWindow::createToolBars()
@@ -148,8 +158,19 @@ void MainWindow::createToolBars()
     mainToolBar->addAction(brushToolAct);
     mainToolBar->addAction(cropToolAct);
     mainToolBar->addSeparator();
-    mainToolBar->addAction(flipHAct);
-    mainToolBar->addAction(flipVAct);
+    auto *flipMenu = new QMenu(this);
+    flipMenu->addAction(flipHAct);
+    flipMenu->addAction(flipVAct);
+
+    flipMenuBtn = new QToolButton(this);
+    flipMenuBtn->setIcon(style()->standardIcon(QStyle::SP_ArrowLeft));
+    flipMenuBtn->setText("翻轉");
+    flipMenuBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    flipMenuBtn->setPopupMode(QToolButton::InstantPopup);
+    flipMenuBtn->setMenu(flipMenu);
+    flipMenuBtn->setStatusTip("選擇水平翻轉或垂直翻轉影像");
+    mainToolBar->addWidget(flipMenuBtn);
+
     mainToolBar->addAction(geometryAct);
 
     addToolBarBreak();
@@ -212,7 +233,10 @@ void MainWindow::updateActionStates()
     cropToolAct->setEnabled(hasImg);
     flipHAct->setEnabled(hasImg);
     flipVAct->setEnabled(hasImg);
+    if (flipMenuBtn)
+        flipMenuBtn->setEnabled(hasImg);
     geometryAct->setEnabled(hasImg);
+    histogramAct->setEnabled(hasImg);
 }
 
 void MainWindow::setSaveState(SaveState state)
@@ -457,4 +481,13 @@ void MainWindow::onOpenGeometryDialog()
         setSaveState(SaveState::Unsaved);
         statusBar()->showMessage("已將幾何轉換結果套用至主視窗", 4000);
     }
+}
+
+void MainWindow::onOpenHistogramDialog()
+{
+    if (!canvas->hasImage())
+        return;
+
+    HistogramDialog dialog(canvas->image(), this);
+    dialog.exec();
 }

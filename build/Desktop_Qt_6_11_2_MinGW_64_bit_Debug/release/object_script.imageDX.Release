@@ -1,0 +1,10 @@
+release/geometrydialog.o
+release/histogramdialog.o
+release/main.o
+release/mainwindow.o
+release/imageprocessor.o
+release/imagecanvas.o
+release/moc_geometrydialog.o
+release/moc_histogramdialog.o
+release/moc_mainwindow.o
+release/moc_imagecanvas.o

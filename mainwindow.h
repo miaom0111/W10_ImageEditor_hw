@@ -11,6 +11,7 @@ class QLabel;
 class QPushButton;
 class QSlider;
 class QToolBar;
+class QToolButton;
 class ImageCanvas;
 
 class MainWindow : public QMainWindow
@@ -43,6 +44,7 @@ private slots:
     void onCancelCrop();
     void onImageModified();
     void onOpenGeometryDialog();
+    void onOpenHistogramDialog();
 
 private:
     void setupCentralWorkspace();
@@ -74,7 +76,9 @@ private:
     // Image Actions
     QAction *flipHAct = nullptr;
     QAction *flipVAct = nullptr;
+    QToolButton *flipMenuBtn = nullptr;
     QAction *geometryAct = nullptr;
+    QAction *histogramAct = nullptr;
 
     // 動態選項工具列（依畫筆／裁切切換顯示）
     QToolBar *brushOptionsBar = nullptr;

@@ -50,6 +50,13 @@ void MainWindow::setupCentralWorkspace()
         if (cancelCropBtn)
             cancelCropBtn->setEnabled(hasSelection);
     });
+    connect(canvas, &ImageCanvas::cursorInfoChanged, this, [this](const QString &info) {
+        if (mousePosLabel)
+            mousePosLabel->setText(info.isEmpty() ? QStringLiteral(" ") : info);
+    });
+    connect(canvas, &ImageCanvas::mouseEventMessage, this, [this](const QString &message) {
+        statusBar()->showMessage(message);
+    });
 }
 
 void MainWindow::createActions()
@@ -218,6 +225,15 @@ void MainWindow::createToolBars()
 
 void MainWindow::createStatusBarWidgets()
 {
+    mousePosTitleLabel = new QLabel(QStringLiteral("指標位置:"), this);
+    mousePosTitleLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    statusBar()->addPermanentWidget(mousePosTitleLabel);
+
+    mousePosLabel = new QLabel(QStringLiteral(" "), this);
+    mousePosLabel->setMinimumWidth(210);
+    mousePosLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    statusBar()->addPermanentWidget(mousePosLabel);
+
     saveStatusLabel = new QLabel(this);
     saveStatusLabel->setMinimumWidth(110);
     saveStatusLabel->setAlignment(Qt::AlignCenter);

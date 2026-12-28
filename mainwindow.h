@@ -90,7 +90,9 @@ private:
     QPushButton *applyCropBtn = nullptr;
     QPushButton *cancelCropBtn = nullptr;
 
-    // 右下角常駐「已儲存 / 未儲存」狀態標籤
+    // 右下角常駐滑鼠位置／像素資訊與「已儲存 / 未儲存」狀態標籤
+    QLabel *mousePosTitleLabel = nullptr;
+    QLabel *mousePosLabel = nullptr;
     QLabel *saveStatusLabel = nullptr;
 };
 

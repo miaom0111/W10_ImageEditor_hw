@@ -1,5 +1,6 @@
 #include "imagecanvas.h"
 
+#include <QDebug>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsRectItem>
 #include <QGraphicsScene>
@@ -7,6 +8,7 @@
 #include <QPainter>
 #include <QPen>
 #include <QWheelEvent>
+#include <QtMath>
 #include <algorithm>
 
 ImageCanvas::ImageCanvas(QWidget *parent)
@@ -20,8 +22,11 @@ ImageCanvas::ImageCanvas(QWidget *parent)
     setBackgroundBrush(QBrush(QColor(45, 45, 48)));
     setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     setDragMode(QGraphicsView::ScrollHandDrag);
+    setMouseTracking(true);
+    viewport()->setMouseTracking(true);
 
     m_pixmapItem = m_scene->addPixmap(QPixmap());
+    m_pixmapItem->setPos(m_displayOrigin);
 
     // 預先建立裁切框物件，預設隱藏，避免重複 clear() 產生懸空指標
     m_cropRectItem = m_scene->addRect(QRectF());
@@ -41,7 +46,8 @@ void ImageCanvas::setImage(const QImage &image, bool resetView)
     refreshPixmap();
 
     if (!m_image.isNull()) {
-        m_scene->setSceneRect(m_image.rect());
+        m_pixmapItem->setPos(m_displayOrigin);
+        m_scene->setSceneRect(QRectF(m_displayOrigin, m_image.size()));
         if (resetView) {
             resetTransform();
             fitInView(m_pixmapItem, Qt::KeepAspectRatio);
@@ -49,6 +55,18 @@ void ImageCanvas::setImage(const QImage &image, bool resetView)
     } else {
         m_scene->setSceneRect(QRectF());
     }
+    emit cursorInfoChanged(QString());
+}
+
+void ImageCanvas::setDisplayOrigin(const QPointF &origin)
+{
+    m_displayOrigin = origin;
+    m_pixmapItem->setPos(m_displayOrigin);
+    if (!m_image.isNull()) {
+        m_scene->setSceneRect(QRectF(m_displayOrigin, m_image.size()));
+    }
+    clearCropSelection();
+    emit cursorInfoChanged(QString());
 }
 
 void ImageCanvas::setToolMode(ToolMode mode)
@@ -93,7 +111,10 @@ QRect ImageCanvas::cropRect() const
 {
     if (!m_cropRectItem->isVisible() || m_image.isNull())
         return QRect();
-    return m_cropRectItem->rect().toAlignedRect().intersected(m_image.rect());
+    return m_cropRectItem->rect()
+        .translated(-m_displayOrigin)
+        .toAlignedRect()
+        .intersected(m_image.rect());
 }
 
 void ImageCanvas::clearCropSelection()
@@ -122,6 +143,29 @@ void ImageCanvas::wheelEvent(QWheelEvent *event)
 
 void ImageCanvas::mousePressEvent(QMouseEvent *event)
 {
+    const bool leftDown = (event->buttons() & Qt::LeftButton) != 0;
+    const QPoint viewPos = event->position().toPoint();
+    if (hasImage()) {
+        const QPoint p = mapToImagePixel(event->position());
+        const QString coordText = QString("(%1, %2)").arg(p.x()).arg(p.y());
+        qDebug().noquote() << QStringLiteral("[Mouse] press view=(%1, %2) img=%3 left=%4")
+                                  .arg(viewPos.x())
+                                  .arg(viewPos.y())
+                                  .arg(coordText, leftDown ? QStringLiteral("按住") : QStringLiteral("放開"));
+        if (event->button() == Qt::LeftButton) {
+            emit mouseEventMessage(QStringLiteral("左鍵:") + coordText);
+        } else if (event->button() == Qt::RightButton) {
+            emit mouseEventMessage(QStringLiteral("右鍵:") + coordText);
+        } else if (event->button() == Qt::MiddleButton) {
+            emit mouseEventMessage(QStringLiteral("中鍵:") + coordText);
+        }
+    } else {
+        qDebug().noquote() << QStringLiteral("[Mouse] press view=(%1, %2) img=無 left=%3")
+                                  .arg(viewPos.x())
+                                  .arg(viewPos.y())
+                                  .arg(leftDown ? QStringLiteral("按住") : QStringLiteral("放開"));
+    }
+
     if (!hasImage() || event->button() != Qt::LeftButton || m_toolMode == ToolMode::Pan) {
         QGraphicsView::mousePressEvent(event);
         return;
@@ -147,6 +191,21 @@ void ImageCanvas::mousePressEvent(QMouseEvent *event)
 
 void ImageCanvas::mouseMoveEvent(QMouseEvent *event)
 {
+    updateCursorInfo(event->position());
+
+    if (event->buttons() & Qt::LeftButton) {
+        const QPoint viewPos = event->position().toPoint();
+        const QString imgText = hasImage()
+                                    ? QString("(%1, %2)")
+                                          .arg(mapToImagePixel(event->position()).x())
+                                          .arg(mapToImagePixel(event->position()).y())
+                                    : QStringLiteral("無");
+        qDebug().noquote() << QStringLiteral("[Mouse] move view=(%1, %2) img=%3 left=按住")
+                                  .arg(viewPos.x())
+                                  .arg(viewPos.y())
+                                  .arg(imgText);
+    }
+
     if (m_toolMode == ToolMode::Brush && m_drawing) {
         QPointF scenePos = mapToScene(event->pos());
         drawStrokeTo(scenePos);
@@ -163,6 +222,23 @@ void ImageCanvas::mouseMoveEvent(QMouseEvent *event)
 
 void ImageCanvas::mouseReleaseEvent(QMouseEvent *event)
 {
+    const bool leftDown = (event->buttons() & Qt::LeftButton) != 0;
+    const QPoint viewPos = event->position().toPoint();
+    if (hasImage()) {
+        const QPoint p = mapToImagePixel(event->position());
+        const QString coordText = QString("(%1, %2)").arg(p.x()).arg(p.y());
+        qDebug().noquote() << QStringLiteral("[Mouse] release view=(%1, %2) img=%3 left=%4")
+                                  .arg(viewPos.x())
+                                  .arg(viewPos.y())
+                                  .arg(coordText, leftDown ? QStringLiteral("按住") : QStringLiteral("放開"));
+        emit mouseEventMessage(QStringLiteral("釋放:") + coordText);
+    } else {
+        qDebug().noquote() << QStringLiteral("[Mouse] release view=(%1, %2) img=無 left=%3")
+                                  .arg(viewPos.x())
+                                  .arg(viewPos.y())
+                                  .arg(leftDown ? QStringLiteral("按住") : QStringLiteral("放開"));
+    }
+
     if (event->button() == Qt::LeftButton && m_toolMode == ToolMode::Brush && m_drawing) {
         m_drawing = false;
         emit imageModified();
@@ -180,13 +256,53 @@ void ImageCanvas::mouseReleaseEvent(QMouseEvent *event)
     }
 }
 
+void ImageCanvas::leaveEvent(QEvent *event)
+{
+    emit cursorInfoChanged(QStringLiteral("影像外"));
+    QGraphicsView::leaveEvent(event);
+}
+
+QPoint ImageCanvas::mapToImagePixel(const QPointF &viewPos) const
+{
+    const QPointF scenePos = mapToScene(viewPos.toPoint());
+    const int imgX = qFloor(scenePos.x() - m_displayOrigin.x());
+    const int imgY = qFloor(scenePos.y() - m_displayOrigin.y());
+    return QPoint(imgX, imgY);
+}
+
+void ImageCanvas::updateCursorInfo(const QPointF &viewPos)
+{
+    if (!hasImage()) {
+        emit cursorInfoChanged(QString());
+        return;
+    }
+
+    const QPoint p = mapToImagePixel(viewPos);
+    const QString coordText = QString("(%1, %2)").arg(p.x()).arg(p.y());
+    if (m_image.valid(p)) {
+        const QColor c = m_image.pixelColor(p);
+        if (c.red() == c.green() && c.green() == c.blue()) {
+            emit cursorInfoChanged(QString("%1 = %2").arg(coordText).arg(c.red()));
+        } else {
+            emit cursorInfoChanged(
+                QString("%1 = RGB(%2, %3, %4)").arg(coordText).arg(c.red()).arg(c.green()).arg(c.blue()));
+        }
+    } else {
+        emit cursorInfoChanged(QStringLiteral("%1 影像外").arg(coordText));
+    }
+}
+
 QPointF ImageCanvas::clampToImage(const QPointF &scenePos) const
 {
     if (m_image.isNull())
         return scenePos;
 
-    double x = std::clamp(scenePos.x(), 0.0, static_cast<double>(m_image.width()));
-    double y = std::clamp(scenePos.y(), 0.0, static_cast<double>(m_image.height()));
+    double x = std::clamp(scenePos.x(),
+                          m_displayOrigin.x(),
+                          m_displayOrigin.x() + static_cast<double>(m_image.width()));
+    double y = std::clamp(scenePos.y(),
+                          m_displayOrigin.y(),
+                          m_displayOrigin.y() + static_cast<double>(m_image.height()));
     return QPointF(x, y);
 }
 
@@ -196,7 +312,7 @@ void ImageCanvas::drawStrokeTo(const QPointF &endPoint)
     painter.setRenderHint(QPainter::Antialiasing, true);
     QPen pen(m_brushColor, m_brushWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
     painter.setPen(pen);
-    painter.drawLine(m_lastPoint, endPoint);
+    painter.drawLine(m_lastPoint - m_displayOrigin, endPoint - m_displayOrigin);
     painter.end();
 
     m_lastPoint = endPoint;

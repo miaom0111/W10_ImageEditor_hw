@@ -1916,9 +1916,10 @@ debug/mainwindow.o: ../../mainwindow.cpp ../../mainwindow.h \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qlabel.h \
 		C:/Qt/6.11.2/mingw_64/include/QtGui/qpicture.h \
 		C:/Qt/6.11.2/mingw_64/include/QtGui/qtextdocument.h \
+		C:/Qt/6.11.2/mingw_64/include/QtWidgets/QMenu \
+		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qmenu.h \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/QMenuBar \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qmenubar.h \
-		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qmenu.h \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/QMessageBox \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qmessagebox.h \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qdialogbuttonbox.h \
@@ -1934,6 +1935,8 @@ debug/mainwindow.o: ../../mainwindow.cpp ../../mainwindow.h \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qstyle.h \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/QToolBar \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qtoolbar.h \
+		C:/Qt/6.11.2/mingw_64/include/QtWidgets/QToolButton \
+		C:/Qt/6.11.2/mingw_64/include/QtWidgets/qtoolbutton.h \
 		../../geometrydialog.h \
 		C:/Qt/6.11.2/mingw_64/include/QtWidgets/QDialog \
 		../../histogramdialog.h
@@ -2284,7 +2287,8 @@ debug/imagecanvas.o: ../../imagecanvas.cpp ../../imagecanvas.h \
 		C:/Qt/6.11.2/mingw_64/include/QtGui/QMouseEvent \
 		C:/Qt/6.11.2/mingw_64/include/QtGui/QPainter \
 		C:/Qt/6.11.2/mingw_64/include/QtGui/QPen \
-		C:/Qt/6.11.2/mingw_64/include/QtGui/QWheelEvent
+		C:/Qt/6.11.2/mingw_64/include/QtGui/QWheelEvent \
+		C:/Qt/6.11.2/mingw_64/include/QtCore/QtMath
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o debug\imagecanvas.o ..\..\imagecanvas.cpp
 
 debug/moc_geometrydialog.o: debug/moc_geometrydialog.cpp 

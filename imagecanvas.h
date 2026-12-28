@@ -7,6 +7,7 @@
 #include <QPointF>
 #include <QRect>
 
+class QEvent;
 class QGraphicsScene;
 class QGraphicsPixmapItem;
 class QGraphicsRectItem;
@@ -28,6 +29,9 @@ public:
     QImage image() const { return m_image; }
     bool hasImage() const { return !m_image.isNull(); }
 
+    void setDisplayOrigin(const QPointF &origin);
+    QPointF displayOrigin() const { return m_displayOrigin; }
+
     void setToolMode(ToolMode mode);
     ToolMode toolMode() const { return m_toolMode; }
 
@@ -44,14 +48,19 @@ public:
 signals:
     void imageModified();
     void cropSelectionChanged(bool hasSelection);
+    void cursorInfoChanged(const QString &info);
+    void mouseEventMessage(const QString &message);
 
 protected:
     void wheelEvent(QWheelEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    void leaveEvent(QEvent *event) override;
 
 private:
+    QPoint mapToImagePixel(const QPointF &viewPos) const;
+    void updateCursorInfo(const QPointF &viewPos);
     QPointF clampToImage(const QPointF &scenePos) const;
     void drawStrokeTo(const QPointF &endPoint);
     void refreshPixmap();
@@ -61,6 +70,7 @@ private:
     QGraphicsRectItem *m_cropRectItem = nullptr;
 
     QImage m_image;
+    QPointF m_displayOrigin = QPointF(30.0, 10.0); // 顯示原點（與滑鼠座標換算共用）
     ToolMode m_toolMode = ToolMode::Pan;
 
     // 畫筆狀態
